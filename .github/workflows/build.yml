@@ -5,11 +5,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -q *.zip
+      - name: unpack
+        run: |
+          shopt -s nullglob
+          for z in *.zip; do unzip -qo "$z" -d .; done
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 8.7 }
-      - run: cd DyHide && gradle assembleDebug --no-daemon
+      - run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
-        with: { name: DyHide-apk, path: DyHide/app/build/outputs/apk/debug/*.apk }
+        with:
+          name: DyHide-apk
+          path: app/build/outputs/apk/debug/*.apk
